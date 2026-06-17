@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disponibilità Volontari — 22-27 Giugno 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #1D9E75; --green-dark: #0F6E56; --green-light: #E1F5EE;
+    --blue-light: #E6F1FB; --blue-text: #0C447C;
+    --amber-light: #FAEEDA; --amber-text: #633806;
+    --teal-light: #EAF3DE; --teal-text: #27500A;
+    --red-light: #FCEBEB; --red-text: #A32D2D; --red-border: #F09595;
+    --bg: #f5f5f3; --surface: #ffffff;
+    --border: rgba(0,0,0,0.12); --border-med: rgba(0,0,0,0.2);
+    --text: #1a1a18; --text-muted: #6b6b67;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 1.5rem 1rem 3rem; }
+  .container { max-width: 600px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .header { text-align: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 0.5px solid var(--border); }
+  .header-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--green-light); color: var(--green-dark); font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
+  .header h1 { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .header p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+  input[type=text], input[type=password], textarea { width: 100%; padding: 10px 14px; border: 0.5px solid var(--border-med); border-radius: var(--radius); font-size: 15px; color: var(--text); background: var(--surface); outline: none; transition: border-color 0.15s; font-family: inherit; }
+  input[type=text]:focus, input[type=password]:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+  textarea { resize: vertical; min-height: 80px; }
+  .giorno-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 10px; }
+  .giorno-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .giorno-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .turni-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .check-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; color: var(--text); padding: 8px 14px; border: 0.5px solid var(--border); border-radius: var(--radius); transition: all 0.15s; user-select: none; background: var(--bg); }
+  .check-label:hover { border-color: var(--green); background: var(--green-light); }
+  .check-label input[type=checkbox] { display: none; }
+  .check-label.checked { background: var(--green-light); border-color: var(--green); color: var(--green-dark); font-weight: 500; }
+  .check-icon { width: 18px; height: 18px; border: 1.5px solid var(--border-med); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+  .check-label.checked .check-icon { background: var(--green); border-color: var(--green); color: #fff; }
+  .check-icon svg { display: none; }
+  .check-label.checked .check-icon svg { display: block; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 22px; border-radius: var(--radius); border: 0.5px solid var(--border-med); background: var(--surface); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; font-family: inherit; transition: all 0.15s; }
+  .btn:hover { background: var(--bg); }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary { background: var(--green); color: #fff; border-color: var(--green-dark); }
+  .btn.primary:hover { background: var(--green-dark); }
+  .btn.danger { background: var(--red-light); color: var(--red-text); border-color: var(--red-border); }
+  .btn.danger:hover { background: #F7C1C1; }
+  .btn.sm { padding: 6px 12px; font-size: 12px; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--text-muted); font-size: 12px; }
+  .btn.ghost:hover { background: var(--bg); color: var(--text); }
+  .msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .msg.ok { color: var(--green-dark); }
+  .msg.err { color: var(--red-text); }
+  hr { border: none; border-top: 0.5px solid var(--border); margin: 1.5rem 0; }
+  .success-wrap { text-align: center; padding: 3rem 1rem; }
+  .success-circle { width: 72px; height: 72px; border-radius: 50%; background: var(--green-light); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
+  .success-circle svg { width: 36px; height: 36px; stroke: var(--green); }
+  .success-wrap h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .success-wrap p { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; }
+  .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px; }
+  .admin-header h2 { font-size: 18px; font-weight: 600; }
+  .stats-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .stat { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 14px; min-width: 72px; text-align: center; }
+  .stat-n { font-size: 24px; font-weight: 600; color: var(--text); }
+  .stat-l { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .admin-tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+  .atab { padding: 7px 16px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; font-size: 13px; font-family: inherit; transition: all 0.15s; }
+  .atab.active { background: var(--bg); color: var(--text); font-weight: 500; border-color: var(--border-med); }
+  .asection { display: none; }
+  .asection.active { display: block; }
+  .risposta-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 10px; }
+  .risposta-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .risposta-info { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--blue-light); color: var(--blue-text); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .r-nome { font-size: 14px; font-weight: 600; color: var(--text); }
+  .r-ts { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .giorni-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
+  .cella { text-align: center; }
+  .cella-lbl { font-size: 10px; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; }
+  .badge { display: inline-block; font-size: 10px; padding: 2px 6px; border-radius: 999px; white-space: nowrap; font-weight: 500; }
+  .badge.m { background: var(--blue-light); color: var(--blue-text); }
+  .badge.p { background: var(--amber-light); color: var(--amber-text); }
+  .badge.mp { background: var(--teal-light); color: var(--teal-text); }
+  .badge.no { background: var(--bg); color: var(--text-muted); }
+  .note-box { font-size: 12px; color: var(--text-muted); background: var(--bg); border-radius: var(--radius); padding: 7px 10px; margin-top: 6px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 480px; background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; border: 0.5px solid var(--border); }
+  th { font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 10px; background: var(--bg); border-bottom: 0.5px solid var(--border); text-align: center; text-transform: uppercase; letter-spacing: 0.03em; }
+  th.name-col { text-align: left; }
+  td { padding: 9px 10px; border-bottom: 0.5px solid var(--border); text-align: center; vertical-align: middle; }
+  td.name-col { text-align: left; font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+  .login-wrap { max-width: 360px; margin: 2rem auto 0; }
+  .login-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.75rem; }
+  .login-card h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .login-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .admin-link-wrap { text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border); }
+  .legenda { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem; font-size: 12px; color: var(--text-muted); }
+  .legenda span { display: flex; align-items: center; gap: 5px; }
+  .loading { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 14px; }
+  .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 480px) {
+    body { padding: 1rem 0.75rem 2rem; }
+    .giorni-grid { gap: 4px; }
+    .badge { font-size: 9px; padding: 2px 4px; }
+    .cella-lbl { font-size: 9px; }
+    .turni-row { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- FORM -->
+<div id="page-form" class="page active">
+  <div class="header">
+    <div class="header-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      Assoutenti — Sportello del Consumatore
+    </div>
+    <h1>Disponibilità volontari</h1>
+    <p>Settimana <strong>22–27 giugno 2026</strong><br>Indica i giorni e i turni in cui sei disponibile.<br>Mercoledì 24 giugno non è previsto servizio.</p>
+  </div>
+
+  <div class="field">
+    <label for="f-nome">Nome e cognome *</label>
+    <input type="text" id="f-nome" placeholder="Es. Mario Rossi" autocomplete="name" />
+  </div>
+
+  <p style="font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:10px;">Seleziona i turni per ogni giorno *</p>
+
+  <div class="giorno-card">
+    <div class="giorno-title"><div class="giorno-dot"></div>Lunedì 22 giugno</div>
+    <div class="turni-row">
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="lun22-m"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌅 Mattina</label>
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="lun22-p"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌇 Pomeriggio</label>
+    </div>
+  </div>
+
+  <div class="giorno-card">
+    <div class="giorno-title"><div class="giorno-dot"></div>Martedì 23 giugno</div>
+    <div class="turni-row">
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="mar23-m"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌅 Mattina</label>
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="mar23-p"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌇 Pomeriggio</label>
+    </div>
+  </div>
+
+  <div class="giorno-card">
+    <div class="giorno-title"><div class="giorno-dot"></div>Giovedì 25 giugno</div>
+    <div class="turni-row">
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="gio25-m"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌅 Mattina</label>
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="gio25-p"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌇 Pomeriggio</label>
+    </div>
+  </div>
+
+  <div class="giorno-card">
+    <div class="giorno-title"><div class="giorno-dot"></div>Venerdì 26 giugno</div>
+    <div class="turni-row">
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="ven26-m"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌅 Mattina</label>
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="ven26-p"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌇 Pomeriggio</label>
+    </div>
+  </div>
+
+  <div class="giorno-card">
+    <div class="giorno-title"><div class="giorno-dot"></div>Sabato 27 giugno</div>
+    <div class="turni-row">
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="sab27-m"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌅 Mattina</label>
+      <label class="check-label" onclick="toggleCheck(this)"><input type="checkbox" id="sab27-p"><span class="check-icon"><svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1,5 4.5,8.5 11,1"/></svg></span>🌇 Pomeriggio</label>
+    </div>
+  </div>
+
+  <div class="field" style="margin-top:16px;">
+    <label for="f-note">Note aggiuntive <span style="font-weight:400;">(facoltative)</span></label>
+    <textarea id="f-note" placeholder="Es. posso solo il mattino, ho impegni nel pomeriggio..."></textarea>
+  </div>
+
+  <button class="btn primary" onclick="inviaForm()" style="width:100%;justify-content:center;padding:13px;" id="btn-invia">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    Invia disponibilità
+  </button>
+  <p class="msg" id="msg-form"></p>
+
+  <div class="admin-link-wrap">
+    <button class="btn ghost" onclick="showPage('page-login')">🔒 Accesso coordinatore</button>
+  </div>
+</div>
+
+<!-- GRAZIE -->
+<div id="page-grazie" class="page">
+  <div class="success-wrap">
+    <div class="success-circle">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>Disponibilità inviata!</h2>
+    <p>Grazie, la tua disponibilità è stata registrata correttamente.<br>Riceverai presto comunicazione sui turni assegnati.</p>
+    <button class="btn" onclick="showPage('page-form')">Invia un'altra risposta</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="page-login" class="page">
+  <div class="login-wrap">
+    <div class="login-card">
+      <h2>🔒 Accesso coordinatore</h2>
+      <p>Area riservata. Inserisci la password per accedere al pannello.</p>
+      <div class="field">
+        <label for="pwd">Password</label>
+        <input type="password" id="pwd" placeholder="Password" onkeydown="if(event.key==='Enter')login()" />
+      </div>
+      <button class="btn primary" onclick="login()" style="width:100%;justify-content:center;">Accedi</button>
+      <p class="msg" id="msg-login"></p>
+      <div style="margin-top:14px;text-align:center;">
+        <button class="btn ghost" onclick="showPage('page-form')">← Torna al form</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="admin-header">
+    <h2>📊 Pannello admin</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn sm" onclick="renderAdmin()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+        Aggiorna
+      </button>
+      <button class="btn sm" onclick="esportaCSV()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Scarica CSV
+      </button>
+      <button class="btn sm danger" onclick="logout()">Esci</button>
+    </div>
+  </div>
+
+  <div class="stats-row" id="admin-stats"></div>
+
+  <div class="admin-tabs">
+    <button class="atab active" onclick="switchTab('cards')">Schede</button>
+    <button class="atab" onclick="switchTab('table')">Tabella riepilogo</button>
+  </div>
+
+  <div id="asec-cards" class="asection active">
+    <div id="admin-cards"></div>
+  </div>
+
+  <div id="asec-table" class="asection">
+    <div class="legenda">
+      <span><span class="badge mp">M+P</span> Mattina e pomeriggio</span>
+      <span><span class="badge m">Mat</span> Solo mattina</span>
+      <span><span class="badge p">Pom</span> Solo pomeriggio</span>
+      <span><span class="badge no">–</span> Non disponibile</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="name-col">Volontario</th>
+            <th>Lun 22</th><th>Mar 23</th><th>Gio 25</th><th>Ven 26</th><th>Sab 27</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="msg" id="msg-admin"></p>
+</div>
+
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxN-ut5B5Sl_B_wpniG5iWreWxZoT6a3YEW7xCUzhYb/exec';
+const PWD = 'Virgola2026!';
+const GIORNI = [
+  { key:'lun22', label:'Lun 22', full:'Lunedì 22/6' },
+  { key:'mar23', label:'Mar 23', full:'Martedì 23/6' },
+  { key:'gio25', label:'Gio 25', full:'Giovedì 25/6' },
+  { key:'ven26', label:'Ven 26', full:'Venerdì 26/6' },
+  { key:'sab27', label:'Sab 27', full:'Sabato 27/6' },
+];
+
+/* cache locale per admin */
+let _cache = [];
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function toggleCheck(label) {
+  const cb = label.querySelector('input[type=checkbox]');
+  cb.checked = !cb.checked;
+  label.classList.toggle('checked', cb.checked);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.atab').forEach((t, i) =>
+    t.classList.toggle('active', ['cards','table'][i] === tab));
+  document.querySelectorAll('.asection').forEach(s => s.classList.remove('active'));
+  document.getElementById('asec-' + tab).classList.add('active');
+}
+
+/* ---- INVIA FORM → Google Sheets ---- */
+async function inviaForm() {
+  const nome = document.getElementById('f-nome').value.trim();
+  const note = document.getElementById('f-note').value.trim();
+  const msg = document.getElementById('msg-form');
+  const btn = document.getElementById('btn-invia');
+
+  if (!nome) { msg.textContent = '⚠ Inserisci il tuo nome.'; msg.className = 'msg err'; return; }
+
+  const disp = {};
+  GIORNI.forEach(g => {
+    disp[g.key] = {
+      mattina: document.getElementById(g.key + '-m').checked,
+      pomeriggio: document.getElementById(g.key + '-p').checked
+    };
+  });
+
+  if (!GIORNI.some(g => disp[g.key].mattina || disp[g.key].pomeriggio)) {
+    msg.textContent = '⚠ Seleziona almeno un turno.'; msg.className = 'msg err'; return;
+  }
+
+  const payload = { nome, note };
+  GIORNI.forEach(g => {
+    const m = disp[g.key].mattina, p = disp[g.key].pomeriggio;
+    payload[g.key] = m && p ? 'Mattina+Pomeriggio' : m ? 'Mattina' : p ? 'Pomeriggio' : '';
+  });
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Invio in corso...';
+  msg.textContent = ''; msg.className = 'msg';
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    /* reset form */
+    document.getElementById('f-nome').value = '';
+    document.getElementById('f-note').value = '';
+    GIORNI.forEach(g => {
+      document.getElementById(g.key + '-m').checked = false;
+      document.getElementById(g.key + '-p').checked = false;
+    });
+    document.querySelectorAll('.check-label').forEach(l => l.classList.remove('checked'));
+
+    showPage('page-grazie');
+  } catch (e) {
+    msg.textContent = '❌ Errore di rete. Riprova.'; msg.className = 'msg err';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Invia disponibilità';
+  }
+}
+
+/* ---- LOGIN ---- */
+function login() {
+  const v = document.getElementById('pwd').value;
+  const msg = document.getElementById('msg-login');
+  if (v === PWD) {
+    document.getElementById('pwd').value = '';
+    showPage('page-admin');
+    renderAdmin();
+  } else {
+    msg.textContent = '❌ Password errata.'; msg.className = 'msg err';
+  }
+}
+
+function logout() { showPage('page-form'); }
+
+/* ---- ADMIN: legge dal Google Sheet ---- */
+async function renderAdmin() {
+  const cardsEl = document.getElementById('admin-cards');
+  const statsEl = document.getElementById('admin-stats');
+  const tbody = document.getElementById('admin-tbody');
+
+  cardsEl.innerHTML = '<div class="loading"><span class="spinner"></span>Caricamento risposte...</div>';
+  statsEl.innerHTML = '';
+
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=read');
+    const json = await res.json();
+    _cache = json.data || [];
+  } catch (e) {
+    cardsEl.innerHTML = '<p style="color:var(--red-text);font-size:13px;">Errore nel caricamento. Riprova.</p>';
+    return;
+  }
+
+  buildAdminUI(_cache);
+}
+
+function initials(nome) {
+  const p = nome.trim().split(/\s+/);
+  return p.length >= 2 ? (p[0][0] + p[p.length-1][0]).toUpperCase() : nome.substring(0,2).toUpperCase();
+}
+
+function badgeHtml(val) {
+  if (!val || val === '') return '<span class="badge no">–</span>';
+  if (val === 'Mattina+Pomeriggio') return '<span class="badge mp">M+P</span>';
+  if (val === 'Mattina') return '<span class="badge m">Mat</span>';
+  if (val === 'Pomeriggio') return '<span class="badge p">Pom</span>';
+  return '<span class="badge no">–</span>';
+}
+
+function buildAdminUI(dati) {
+  const statsEl = document.getElementById('admin-stats');
+  const cardsEl = document.getElementById('admin-cards');
+  const tbody = document.getElementById('admin-tbody');
+
+  const totDisp = g => dati.filter(d => d[g.key] && d[g.key] !== '').length;
+
+  statsEl.innerHTML = `<div class="stat"><div class="stat-n">${dati.length}</div><div class="stat-l">Risposte</div></div>`
+    + GIORNI.map(g => `<div class="stat"><div class="stat-n">${totDisp(g)}</div><div class="stat-l">${g.label}</div></div>`).join('');
+
+  if (!dati.length) {
+    cardsEl.innerHTML = '<p style="font-size:14px;color:var(--text-muted);padding:1rem 0;">Nessuna risposta ancora.</p>';
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);padding:1rem;font-size:13px;">Nessuna risposta ancora.</td></tr>';
+    return;
+  }
+
+  cardsEl.innerHTML = dati.map((d, i) => `
+    <div class="risposta-card">
+      <div class="risposta-top">
+        <div class="risposta-info">
+          <div class="avatar">${initials(d.nome)}</div>
+          <div>
+            <div class="r-nome">${d.nome}</div>
+            <div class="r-ts">📅 ${d.timestamp || ''}</div>
+          </div>
+        </div>
+      </div>
+      <div class="giorni-grid">
+        ${GIORNI.map(g => `<div class="cella"><div class="cella-lbl">${g.label}</div>${badgeHtml(d[g.key])}</div>`).join('')}
+      </div>
+      ${d.note ? `<div class="note-box">📝 ${d.note}</div>` : ''}
+    </div>`).join('');
+
+  tbody.innerHTML = dati.map(d => `
+    <tr>
+      <td class="name-col">${d.nome}</td>
+      ${GIORNI.map(g => `<td>${badgeHtml(d[g.key])}</td>`).join('')}
+      <td style="font-size:11px;color:var(--text-muted);max-width:100px;">${d.note || '–'}</td>
+    </tr>`).join('');
+}
+
+/* ---- EXPORT CSV ---- */
+function esportaCSV() {
+  const msg = document.getElementById('msg-admin');
+  if (!_cache.length) { msg.textContent = 'Nessun dato.'; msg.className = 'msg err'; return; }
+  let csv = 'Timestamp,Volontario,' + GIORNI.map(g => '"' + g.full + '"').join(',') + ',Note\n';
+  _cache.forEach(d => {
+    csv += ['"' + (d.timestamp||'') + '"', '"' + d.nome + '"',
+      ...GIORNI.map(g => '"' + (d[g.key]||'') + '"'),
+      '"' + (d.note||'') + '"'].join(',') + '\n';
+  });
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url;
+  a.download = 'disponibilita_volontari_giugno2026.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
